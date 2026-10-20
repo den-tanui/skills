@@ -49,3 +49,22 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh skill publish --dry-run
+
+      # Contributors who never enabled the pre-commit hook can land a stale
+      # README.md / SKILL_INDEX.md. Regenerate from the committed tree and fail
+      # on any real difference. The "*Generated on <date>*" footer is excluded:
+      # it changes every day and would fail PRs authored before midnight.
+      - name: Check the skills index is current
+        run: |
+          set -euo pipefail
+          npx --yes --package=js-yaml -c \
+            'NODE_PATH=$(dirname "$(dirname "$(command -v js-yaml)")") && export NODE_PATH && node generate-index.js'
+
+          if git diff --quiet --ignore-matching-lines='^\*Generated on' -- README.md SKILL_INDEX.md; then
+            echo "Index is up to date."
+            exit 0
+          fi
+
+          echo "::error::README.md / SKILL_INDEX.md are stale. Regenerate them (see INDEX_SYSTEM.md) and commit the result."
+          git --no-pager diff --ignore-matching-lines='^\*Generated on' -- README.md SKILL_INDEX.md
+          exit 1

@@ -3,7 +3,6 @@
 const fs = require("fs");
 const path = require("path");
 const yaml = require("js-yaml");
-const { execSync } = require("child_process");
 
 // Configuration
 // Default to the directory this script lives in, so clones, worktrees, and CI
@@ -13,22 +12,12 @@ const README_PATH = path.join(SKILLS_DIR, "README.md");
 const INDEX_PATH = path.join(SKILLS_DIR, "SKILL_INDEX.md");
 
 /**
- * Resolve the GitHub slug (owner/repo) from the origin remote, so the install
- * instructions stay correct in forks and mirrors.
+ * Slug used in the install instructions. Deliberately a constant, not derived
+ * from `git remote`: output must be byte-identical in a fork, a local clone,
+ * and CI, or the "index is current" check would fail for every fork PR.
+ * Rebrand a fork by setting SKILLS_REPO_SLUG=<owner>/<repo>.
  */
-function detectRepoSlug() {
-	try {
-		const url = execSync("git remote get-url origin", {
-			cwd: SKILLS_DIR,
-			encoding: "utf8",
-			stdio: ["ignore", "pipe", "ignore"],
-		}).trim();
-		const match = url.match(/github\.com[:/]([^/]+)\/([^/]+?)(?:\.git)?$/);
-		return match ? `${match[1]}/${match[2]}` : "OWNER/REPO";
-	} catch {
-		return "OWNER/REPO";
-	}
-}
+const REPO_SLUG = process.env.SKILLS_REPO_SLUG || "den-tanui/skills";
 
 /**
  * Find all SKILL.md files recursively
@@ -133,7 +122,7 @@ function generateIndex(skills) {
 
 This is an automatically generated index of all skills in this repository.
 
-${generateInstallSection(detectRepoSlug())}
+${generateInstallSection(REPO_SLUG)}
 ## Skills List
 
 ${skills

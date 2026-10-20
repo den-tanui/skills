@@ -43,6 +43,9 @@ git add README.md SKILL_INDEX.md
 - The generator writes `README.md` and `SKILL_INDEX.md` next to itself (override
   with the `SKILLS_DIR` environment variable), so clones and worktrees regenerate
   their own index
+- The install instructions embed `den-tanui/skills`; set `SKILLS_REPO_SLUG=<owner>/<repo>`
+  to emit a different slug. It is a constant on purpose — deriving it from
+  `git remote` made the CI freshness check fail in forks and local clones
 
 ## SKILL.md Format
 
