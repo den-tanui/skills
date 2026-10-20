@@ -1,5 +1,17 @@
 # Agent Instructions — Skills Repository
 
+## First-time setup in a fresh clone
+
+The index pre-commit hook lives in the tracked `.githooks/` directory; git only
+runs it once this clone points at it:
+
+```bash
+git config core.hooksPath .githooks
+```
+
+`git config --get core.hooksPath` should print `.githooks`. Without this, commits
+go through unvalidated and `README.md` / `SKILL_INDEX.md` silently drift.
+
 ## When modifying skills
 
 After any **major edit, addition, or deletion** of a skill (SKILL.md, references, or scripts):

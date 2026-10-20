@@ -9,10 +9,17 @@ This directory contains an automated system for maintaining an index of all skil
    - Parses YAML frontmatter (name, description)
    - Generates `README.md` and `SKILL_INDEX.md` with formatted index
 
-2. **Git Hook** (`.git/hooks/pre-commit`)
+2. **Git Hook** (`.githooks/pre-commit`, tracked in the repository)
    - Automatically runs generator when SKILL.md files are modified
    - Stages the updated index files
    - Ensures index is always up-to-date
+
+   Git does not run hooks from a tracked directory by default — enable it once
+   per clone:
+
+   ```bash
+   git config core.hooksPath .githooks
+   ```
 
 ## Usage
 
@@ -55,7 +62,10 @@ Full skill documentation...
 ## Troubleshooting
 
 **Hook not running?**
-- Ensure the hook is executable: `chmod +x .git/hooks/pre-commit`
+- Enable it in this clone: `git config core.hooksPath .githooks`
+  (`git config --get core.hooksPath` should print `.githooks`; a fresh clone
+  does not inherit it, since git config is not versioned)
+- Ensure the hook is executable: `chmod +x .githooks/pre-commit`
 - Check for errors in the hook output during commit
 
 **Index not updating?**
@@ -63,11 +73,11 @@ Full skill documentation...
 - Check that the file was staged before commit
 
 **Missing dependencies?**
-- Nothing to install. The hook loads `js-yaml` with `npx --package=js-yaml` into
-  npm's own cache and points `require()` at it, so it never writes into the
-  working tree. The first run after a cache miss needs network; if `js-yaml` is
-  already resolvable locally (`node -e "require('js-yaml')"` succeeds), the hook
-  uses that instead and skips `npx` entirely.
+- Nothing to install. The hook resolves `js-yaml` from a local install if one
+  exists, otherwise from npm's own `npx` cache (`NODE_PATH` points `require()`
+  at it), fetching it with `npx --package=js-yaml` only when that cache is cold.
+  It never writes into the working tree and never runs `npm install`. The cold
+  cache path is the only one that needs network.
 - To run it by hand without the hook:
   `npx --yes --package=js-yaml -c 'NODE_PATH=$(dirname "$(dirname "$(command -v js-yaml)")") && export NODE_PATH && node generate-index.js'`
 
@@ -80,12 +90,12 @@ Both files contain the same content and are kept in sync.
 
 ## Disabling the Hook
 
-To temporarily disable the hook:
+Temporarily, for one commit:
 ```bash
-mv .git/hooks/pre-commit .git/hooks/pre-commit.disabled
+git commit --no-verify
 ```
 
-To re-enable:
+For a clone, or permanently:
 ```bash
-mv .git/hooks/pre-commit.disabled .git/hooks/pre-commit
+git config --unset core.hooksPath
 ```

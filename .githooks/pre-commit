@@ -1,0 +1,66 @@
+#!/bin/bash
+#
+# Pre-commit hook: keep README.md / SKILL_INDEX.md in sync with the skills.
+#
+# This file is tracked in the repository, so enable it once per clone:
+#
+#     git config core.hooksPath .githooks
+#
+# See INDEX_SYSTEM.md. Skip it for a single commit with `git commit --no-verify`.
+#
+# Deliberately not `set -e`: a missing tool must warn, not block the commit.
+
+set -uo pipefail
+
+# Hooks can run from a different cwd (worktrees), so anchor to the checkout root.
+ROOT=$(git rev-parse --show-toplevel 2>/dev/null) || {
+  echo "Not a git repository, skipping index update"
+  exit 0
+}
+cd "$ROOT" || exit 0
+
+# Any staged SKILL.md (at any depth) means the index may be stale.
+if ! git diff --cached --name-only | grep -qE '(^|/)SKILL\.md$'; then
+  echo "📝 No SKILL.md changes detected"
+  exit 0
+fi
+
+echo "📚 Detected SKILL.md changes, regenerating index..."
+
+if [ ! -f "generate-index.js" ]; then
+  echo "⚠️  generate-index.js not found, skipping index update"
+  exit 0
+fi
+
+# Resolve js-yaml without touching the working tree, cheapest path first:
+#   1. locally resolvable install (e.g. the developer ran `npm install`)
+#   2. js-yaml already in npm's npx cache — point NODE_PATH straight at it,
+#      which avoids an ~18s `npx` spawn per commit
+#   3. cold cache: let npx fetch it, then point NODE_PATH at that cache
+# No package.json and no `npm install` are involved; nothing is written into
+# the repository.
+if node -e "require('js-yaml')" >/dev/null 2>&1; then
+  GEN=(node generate-index.js)
+else
+  CACHED_YAML=$(ls -d "${HOME:-/nonexistent}"/.npm/_npx/*/node_modules/js-yaml 2>/dev/null | head -n1)
+  if [ -n "$CACHED_YAML" ]; then
+    GEN=(env NODE_PATH="$(dirname "$CACHED_YAML")" node generate-index.js)
+  elif command -v npx >/dev/null 2>&1; then
+    echo "📦 Fetching js-yaml via npx..."
+    GEN=(npx --yes --package=js-yaml -c
+         'NODE_PATH=$(dirname "$(dirname "$(command -v js-yaml)")") && export NODE_PATH && node generate-index.js')
+  else
+    echo "⚠️  js-yaml unavailable (no local install, no npx), skipping index update"
+    exit 0
+  fi
+fi
+
+if "${GEN[@]}"; then
+  git add README.md SKILL_INDEX.md 2>/dev/null
+  echo "✅ Skills index updated and staged"
+else
+  echo "❌ Failed to generate index"
+  exit 1
+fi
+
+exit 0
