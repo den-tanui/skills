@@ -56,6 +56,10 @@ Guide for creating OpenCode plugins from scratch — scaffolding, implementing t
 
 Interactive PTY management for OpenCode — spawn background processes, send interactive input, read output with regex filtering, and manage multiple terminal sessions simultaneously.
 
+### [rust-cli](rust-cli/SKILL.md)
+
+Build, extend, debug, and review production-grade command-line tools in Rust: clap argument parsing, error reporting, exit codes, stdout/stderr discipline, human vs machine (JSON/JSONL) output, stdin and broken-pipe handling, Ctrl+C signals, config files, integration testing, man pages and shell completions, and release packaging. Use this skill whenever the user asks to create or change a Rust binary — "write a CLI in Rust", "make a Rust command-line tool", "add a --json flag", "add subcommands with clap", "my Rust program panics with Broken pipe", "why does my Rust CLI exit 101", "add shell completions", "generate a man page", "publish this binary", "write a cargo subcommand" — or asks how to structure a clap app, handle errors/exit codes in a Rust executable, detect a TTY, do colors or progress bars, log from a CLI, read stdin, handle Ctrl+C, or distribute prebuilt Rust binaries. Covers both new tools and audits of existing ones.
+
 ### [skill-creator](.agents/skills/skill-creator/SKILL.md)
 
 Create new skills, modify and improve existing skills, and measure skill performance. Use when users want to create a skill from scratch, edit, or optimize an existing skill, run evals to test a skill, benchmark skill performance with variance analysis, or optimize a skill's description for better triggering accuracy.
@@ -78,6 +82,6 @@ Write a zsh completion script (_cmd) for a CLI tool from its --help output or ma
 
 ---
 
-*Generated on 2026-10-16*
+*Generated on 2026-10-20*
 
-*Total skills: 18*
+*Total skills: 19*
