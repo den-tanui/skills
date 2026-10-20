@@ -5,7 +5,9 @@ const path = require("path");
 const yaml = require("js-yaml");
 
 // Configuration
-const SKILLS_DIR = "/home/opt/my-skills";
+// Default to the directory this script lives in, so clones, worktrees, and CI
+// runs write their own index instead of the hardcoded path of one checkout.
+const SKILLS_DIR = process.env.SKILLS_DIR || __dirname;
 const README_PATH = path.join(SKILLS_DIR, "README.md");
 const INDEX_PATH = path.join(SKILLS_DIR, "SKILL_INDEX.md");
 

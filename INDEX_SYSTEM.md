@@ -25,13 +25,17 @@ Just commit your changes normally. The pre-commit hook will:
 ### Manual
 If you need to regenerate the index manually:
 ```bash
-node generate-index.js
+npx --yes --package=js-yaml -c 'NODE_PATH=$(dirname "$(dirname "$(command -v js-yaml)")") && export NODE_PATH && node generate-index.js'
 git add README.md SKILL_INDEX.md
 ```
 
 ## Requirements
 - Node.js (for the generator script)
-- `js-yaml` package (installed automatically by the hook)
+- `npx` (ships with npm) — `js-yaml` is fetched into npm's cache on demand, never
+  installed into this repository
+- The generator writes `README.md` and `SKILL_INDEX.md` next to itself (override
+  with the `SKILLS_DIR` environment variable), so clones and worktrees regenerate
+  their own index
 
 ## SKILL.md Format
 

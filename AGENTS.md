@@ -13,7 +13,7 @@ After any **major edit, addition, or deletion** of a skill (SKILL.md, references
 2. **Only run `generate-index.js` manually** if the CI/CD pipeline fails:
 
    ```bash
-   node /home/opt/my-skills/generate-index.js
+   npx --yes --package=js-yaml -c 'NODE_PATH=$(dirname "$(dirname "$(command -v js-yaml)")") && export NODE_PATH && node generate-index.js'
    ```
 
    Then commit the index update separately with `chore(skill-name): regenerate index`.
