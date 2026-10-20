@@ -59,7 +59,13 @@ Full skill documentation...
 - Check that the file was staged before commit
 
 **Missing dependencies?**
-- Run `npm install js-yaml` to install required package
+- Nothing to install. The hook loads `js-yaml` with `npx --package=js-yaml` into
+  npm's own cache and points `require()` at it, so it never writes into the
+  working tree. The first run after a cache miss needs network; if `js-yaml` is
+  already resolvable locally (`node -e "require('js-yaml')"` succeeds), the hook
+  uses that instead and skips `npx` entirely.
+- To run it by hand without the hook:
+  `npx --yes --package=js-yaml -c 'NODE_PATH=$(dirname "$(dirname "$(command -v js-yaml)")") && export NODE_PATH && node generate-index.js'`
 
 ## Files Generated
 
