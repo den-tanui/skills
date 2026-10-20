@@ -1,0 +1,51 @@
+name: Validate skills
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: validate-skills-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    name: Agent Skills spec validation
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      # `gh skill` is a preview command; the runner image's gh may predate it.
+      # Use the preinstalled gh when it supports `skill`, otherwise fetch the
+      # latest release tarball (which ships bin/gh + share/man).
+      - name: Ensure gh has the `skill` command
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if gh skill publish --help >/dev/null 2>&1; then
+            echo "Preinstalled gh supports 'skill': $(gh --version | head -n1)"
+            exit 0
+          fi
+          echo "Preinstalled gh lacks 'skill'; installing latest release"
+          tag="$(gh api repos/cli/cli/releases/latest --jq .tag_name)"
+          version="${tag#v}"
+          url="https://github.com/cli/cli/releases/download/${tag}/gh_${version}_linux_amd64.tar.gz"
+          curl -fsSL "$url" -o /tmp/gh.tar.gz
+          sudo tar -xzf /tmp/gh.tar.gz -C /usr/local --strip-components=1
+          gh --version | head -n1
+          gh skill publish --help >/dev/null
+
+      # Exits non-zero on spec violations (name/dir mismatch, missing or
+      # non-string fields, malformed frontmatter). Warnings such as
+      # "skill body is N lines (recommended max: 500)" do not fail the build.
+      - name: Validate skills with gh skill publish --dry-run
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh skill publish --dry-run
