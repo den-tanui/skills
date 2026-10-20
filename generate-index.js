@@ -3,6 +3,7 @@
 const fs = require("fs");
 const path = require("path");
 const yaml = require("js-yaml");
+const { execSync } = require("child_process");
 
 // Configuration
 // Default to the directory this script lives in, so clones, worktrees, and CI
@@ -10,6 +11,24 @@ const yaml = require("js-yaml");
 const SKILLS_DIR = process.env.SKILLS_DIR || __dirname;
 const README_PATH = path.join(SKILLS_DIR, "README.md");
 const INDEX_PATH = path.join(SKILLS_DIR, "SKILL_INDEX.md");
+
+/**
+ * Resolve the GitHub slug (owner/repo) from the origin remote, so the install
+ * instructions stay correct in forks and mirrors.
+ */
+function detectRepoSlug() {
+	try {
+		const url = execSync("git remote get-url origin", {
+			cwd: SKILLS_DIR,
+			encoding: "utf8",
+			stdio: ["ignore", "pipe", "ignore"],
+		}).trim();
+		const match = url.match(/github\.com[:/]([^/]+)\/([^/]+?)(?:\.git)?$/);
+		return match ? `${match[1]}/${match[2]}` : "OWNER/REPO";
+	} catch {
+		return "OWNER/REPO";
+	}
+}
 
 /**
  * Find all SKILL.md files recursively
@@ -63,6 +82,47 @@ function parseSkillFrontmatter(filePath) {
 }
 
 /**
+ * Install instructions block for the generated index.
+ * Built as an array so markdown code fences need no escaping.
+ */
+function generateInstallSection(repoSlug) {
+	const lines = [
+		"## Install",
+		"",
+		"Skills install with the GitHub CLI's `gh skill` command (preview). It copies a",
+		"skill into the directory your agent reads; `--agent` chooses the target and",
+		"`--scope user` makes it available outside the current project.",
+		"",
+		"```bash",
+		"# Pick a skill interactively (prints the list when piped)",
+		`gh skill install ${repoSlug}`,
+		"",
+		"# Install one skill into the current project",
+		`gh skill install ${repoSlug} rust-cli`,
+		"",
+		"# Install user-wide for a specific agent",
+		`gh skill install ${repoSlug} rust-cli --agent claude-code --scope user`,
+		"",
+		"# Install every skill in this repository",
+		`gh skill install ${repoSlug} --all`,
+		"",
+		"# Pin a release, or read a skill before installing it",
+		`gh skill install ${repoSlug} rust-cli@v1.0.1`,
+		`gh skill preview ${repoSlug} rust-cli`,
+		"```",
+		"",
+		"`gh skill list` shows what is installed and `gh skill update --all` refreshes",
+		"it. These commands need the preview `gh skill` command (gh 2.102+); without it,",
+		"clone this repository and copy the skill directory into your agent's skills",
+		"folder.",
+		"",
+		"---",
+		"",
+	];
+	return lines.join("\n");
+}
+
+/**
  * Generate markdown index
  */
 function generateIndex(skills) {
@@ -73,6 +133,7 @@ function generateIndex(skills) {
 
 This is an automatically generated index of all skills in this repository.
 
+${generateInstallSection(detectRepoSlug())}
 ## Skills List
 
 ${skills
