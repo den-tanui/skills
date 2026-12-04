@@ -107,12 +107,16 @@ view, create, update, delete tikis and manage dependencies
 
 Port tmux plugins to Herdr plugins. Use this skill whenever the user wants to convert or port a tmux plugin to a Herdr plugin — given a tmux plugin GitHub URL or local path, analyze its features, keybindings, tmux commands, configuration options, and dependencies, then produce a spec document, implementation plan, and fully working Herdr plugin. Also use when the user asks how a specific tmux feature maps to Herdr, wants to understand what a tmux plugin does in Herdr terms, or wants to recreate a tmux workflow as a Herdr plugin. Do NOT use this skill for general Herdr plugin authoring — that is the herdr-plugin-dev skill's domain.
 
+### [tmux-to-tuios](tmux-to-tuios/SKILL.md)
+
+Migrate a real tmux installation to tuios by reading the user's actual config and plugin files, not by copying feature lists. Use this skill whenever the user wants to move from tmux to tuios, translate ~/.tmux.conf to tuios config, keep their keybindings, or decide what to do with each installed tmux plugin (popup, status-line, dock, hook, or a tmux-specific rewrite). It checks the tmux and tuios binaries first, uses their own capability output as the source of truth, translates config directives and bindings, then classifies every discovered plugin and recommends a migration path. Not for authoring a herdr plugin from scratch — use herdr-plugin-dev for that.
+
 ### [zsh-completions](zsh-completions/SKILL.md)
 
 Write a zsh completion script (_cmd) for a CLI tool from its --help output or man page. Use when the user asks to create, generate, or improve zsh completions for a command.
 
 ---
 
-*Generated on 2026-10-20*
+*Generated on 2026-12-04*
 
-*Total skills: 19*
+*Total skills: 20*
